@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 Caesar Cipher Encrypt & Decrypt</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 2.2rem;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #444;
+    }
+    
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 15px;
+      margin: 25px 0;
+    }
+    
+    button {
+      flex: 1;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+    }
+    
+    .encrypt-btn {
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+    }
+    
+    .decrypt-btn {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .result-section {
+      margin-top: 30px;
+      text-align: left;
+    }
+    
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    h3 {
+      color: #333;
+      font-size: 1.3rem;
+    }
+    
+    .copy-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .copy-btn:hover {
+      background: #5a6fd8;
+    }
+    
+    .result {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      min-height: 60px;
+      border: 2px dashed #ddd;
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      color: #333;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      color: #667eea;
+      font-weight: 500;
+    }
+    
+    .error {
+      color: #e74c3c;
+      background: #ffeaea;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      display: none;
+    }
+    
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 0 8px 8px 0;
+      text-align: left;
+    }
+    
+    .info-box h4 {
+      color: #0d47a1;
+      margin-bottom: 8px;
+    }
+    
+    .info-box p {
+      color: #1565c0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .button-group {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Caesar Cipher</h1>
+    <p class="subtitle">Encrypt and decrypt messages with the classic Caesar cipher</p>
+    
+    <div class="input-group">
+      <label for="message">Enter your message:</label>
+      <textarea id="message" placeholder="Type your message here..."></textarea>
+    </div>
+    
+    <div class="input-group">
+      <label for="shift">Shift value (0-25):</label>
+      <input type="number" id="shift" min="0" max="25" value="3">
+    </div>
+    
+    <div class="button-group">
+      <button class="encrypt-btn" onclick="sendData('encrypt')">🔒 Encrypt</button>
+      <button class="decrypt-btn" onclick="sendData('decrypt')">🔓 Decrypt</button>
+    </div>
+    
+    <div class="loading" id="loading">
+      Processing...
+    </div>
+    
+    <div class="error" id="error"></div>
+    
+    <div class="result-section">
+      <div class="result-header">
+        <h3>Result:</h3>
+        <button class="copy-btn" onclick="copyResult()">📋 Copy</button>
+      </div>
+      <div class="result" id="output">Your result will appear here...</div>
+    </div>
+    
+    <div class="info-box">
+      <h4>💡 How it works</h4>
+      <p>The Caesar cipher shifts each letter by a fixed number of positions in the alphabet. For example, with shift 3: A→D, B→E, Z→C.</p>
+    </div>
+  </div>
+
+  <script>
+    async function sendData(mode) {
+      const message = document.getElementById("message").value.trim();
+      const shift = parseInt(document.getElementById("shift").value);
+      const output = document.getElementById("output");
+      const loading = document.getElementById("loading");
+      const error = document.getElementById("error");
+      
+      // Reset UI
+      error.style.display = 'none';
+      loading.style.display = 'block';
+      output.textContent = "Processing...";
+      
+      // Validate input
+      if (!message) {
+        showError("Please enter a message");
+        return;
+      }
+      
+      if (isNaN(shift) || shift < 0 || shift > 25) {
+        showError("Shift must be a number between 0 and 25");
+        return;
+      }
+      
+      try {
+        const response = await fetch('/process', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: message,
+            shift: shift,
+            mode: mode
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          output.textContent = data.result;
+          output.style.borderColor = '#4CAF50';
+        } else {
+          showError(data.error || 'An error occurred');
+        }
+      } catch (err) {
+        showError('Network error: ' + err.message);
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+    
+    function showError(message) {
+      const error = document.getElementById("error");
+      error.textContent = message;
+      error.style.display = 'block';
+      document.getElementById("output").textContent = "Your result will appear here...";
+      document.getElementById("output").style.borderColor = '#ddd';
+    }
+    
+    function copyResult() {
+      const result = document.getElementById("output").textContent;
+      if (result && result !== "Your result will appear here...") {
+        navigator.clipboard.writeText(result).then(() => {
+          const copyBtn = document.querySelector('.copy-btn');
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = '✓ Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+          }, 2000);
+        }).catch(err => {
+          console.error('Failed to copy: ', err);
+        });
+      }
+    }
+    
+    // Allow Enter key to trigger encryption when in shift input
+    document.getElementById("shift").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        sendData('encrypt');
+      }
+    });
+  </script>
+</body>
+</html>
